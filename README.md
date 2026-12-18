@@ -1,13 +1,11 @@
 # HITL GTM Writing
 
-Writing skills for go-to-market people who want their LinkedIn posts, cold emails and DMs
-to sound like them, not like a chatbot.
+Writing skills for sales and GTM teams. They flag AI slop in your LinkedIn posts, cold
+emails and DMs, compare each draft with how you talk, and suggest one small fix at a time.
+You decide every edit. HITL means human in the loop.
 
-The tool does not write for you. You talk, you write, and it flags the weak spots. For
-each flag it offers a one-line fix in your own voice, and you keep it, take it, or edit it.
-HITL means human in the loop: you stay in charge of every word.
-
-Free and MIT licensed. No API key and no account. Your writing stays on your machine.
+Free and MIT licensed. No API key, no account, and your writing stays on your machine.
+Built and maintained by [Justin Wayne Lee](https://github.com/jlee709).
 
 ## Why this exists
 
@@ -38,10 +36,10 @@ You need Python 3.10 or newer. Macs and most dev machines have it. Check with
 
 1. Get the repo:
    ```
-   git clone https://github.com/OWNER/hitl-gtm-writing.git
+   git clone https://github.com/jlee709/hitl-gtm-writing.git
    cd hitl-gtm-writing
    ```
-   Or tell your agent: "Clone https://github.com/OWNER/hitl-gtm-writing and set me up."
+   Or tell your agent: "Clone https://github.com/jlee709/hitl-gtm-writing and set me up."
 2. Open the folder in your agent and say: "Set up my voice baseline."
    The agent reads `AGENTS.md` and runs the right skill.
 3. After the baseline, say: "I want to write a LinkedIn post about [topic]."
@@ -57,7 +55,7 @@ python3 hitl gap examples/drafts/sloppy-post.md --root examples
 ### Install as a Claude Code plugin
 
 ```
-/plugin marketplace add OWNER/hitl-gtm-writing
+/plugin marketplace add jlee709/hitl-gtm-writing
 /plugin install hitl-gtm-writing@hitl-gtm
 ```
 
@@ -153,4 +151,4 @@ conversation.
 
 ## License
 
-MIT
+MIT. Free to use, fork and adapt for your team. Built by [Justin Wayne Lee](https://github.com/jlee709).

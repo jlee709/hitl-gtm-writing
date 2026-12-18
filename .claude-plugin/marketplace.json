@@ -1,14 +1,15 @@
 {
   "name": "hitl-gtm",
-  "description": "Free human-in-the-loop writing skills for go-to-market teams.",
+  "description": "Writing skills for GTM teams that flag AI slop in LinkedIn posts and sales emails. You stay the writer.",
   "owner": {
-    "name": "hitl-gtm-writing maintainers"
+    "name": "Justin Wayne Lee",
+    "url": "https://github.com/jlee709"
   },
   "plugins": [
     {
       "name": "hitl-gtm-writing",
       "source": "./",
-      "description": "Human-in-the-loop writing skills for go-to-market teams."
+      "description": "Writing skills for GTM teams that flag AI slop in LinkedIn posts and sales emails. You stay the writer."
     }
   ]
 }

@@ -1,7 +1,20 @@
 {
   "name": "hitl-gtm-writing",
   "version": "0.1.0",
-  "description": "Human-in-the-loop writing skills for go-to-market teams. Voice baseline, slop flags, polish and fact check for LinkedIn posts, cold emails and DMs.",
+  "description": "Writing skills for GTM teams that flag AI slop in LinkedIn posts and sales emails. You stay the writer.",
   "license": "MIT",
-  "keywords": ["sales", "linkedin", "copywriting", "gtm", "ai-slop", "writing"]
+  "keywords": [
+    "sales",
+    "linkedin",
+    "copywriting",
+    "gtm",
+    "ai-slop",
+    "writing"
+  ],
+  "author": {
+    "name": "Justin Wayne Lee",
+    "url": "https://github.com/jlee709"
+  },
+  "homepage": "https://github.com/jlee709/hitl-gtm-writing",
+  "repository": "https://github.com/jlee709/hitl-gtm-writing"
 }
