@@ -1,0 +1,14 @@
+{
+  "name": "hitl-gtm",
+  "description": "Free human-in-the-loop writing skills for go-to-market teams.",
+  "owner": {
+    "name": "hitl-gtm-writing maintainers"
+  },
+  "plugins": [
+    {
+      "name": "hitl-gtm-writing",
+      "source": "./",
+      "description": "Human-in-the-loop writing skills for go-to-market teams."
+    }
+  ]
+}

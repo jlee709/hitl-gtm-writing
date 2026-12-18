@@ -1,0 +1,179 @@
+{
+  "_readme": "Slop rules. tier 1 = obvious AI tell, tier 2 = context tell (the skill judges it before showing). Nothing blocks. type: words (phrase list, case-insensitive, whole words), regex (one or more patterns, run per line), fragments (stack of short one-line sentences). Edit freely.",
+  "rules": [
+    {
+      "id": "em-dash",
+      "tier": 1,
+      "type": "regex",
+      "patterns": ["—", "\\s–\\s", "\\s--\\s"],
+      "message": "Em dash. The most recognized AI tell on LinkedIn.",
+      "hint": "End the sentence, or use a comma."
+    },
+    {
+      "id": "not-x-its-y",
+      "tier": 1,
+      "type": "regex",
+      "patterns": [
+        "(?i)\\b(isn't|is not|wasn't|was not|aren't|are not|it's not|it is not|this isn't|that's not)\\b[^.!?\\n]{0,80}[.,;:!?]\\s*(it's|it is|it was|that's|this is|they're|we're|it's about)\\b",
+        "(?i)\\bnot (just|only|merely)\\b[^.!?\\n]{1,80}\\b(but|it's|it is)\\b",
+        "(?i)\\b(it's|this is|that's) not about\\b"
+      ],
+      "message": "\"Not X, it's Y\" contrast. Builds a fake argument to knock down.",
+      "hint": "State Y directly."
+    },
+    {
+      "id": "throat-clear",
+      "tier": 1,
+      "type": "words",
+      "words": ["here's the thing", "here's what nobody tells you", "here's what most people get wrong", "here's the truth", "let me be clear", "the truth is", "the reality is", "the uncomfortable truth", "the hard truth", "hot take:", "unpopular opinion:", "nobody talks about", "no one talks about", "what most people miss", "let's dive in", "let's unpack", "i'll be honest", "buckle up", "a thread"],
+      "message": "Throat-clearing opener. Delays the point and signals a template.",
+      "hint": "Cut it. Start with the claim."
+    },
+    {
+      "id": "sink-in",
+      "tier": 1,
+      "type": "words",
+      "words": ["let that sink in", "read that again", "full stop", "let that marinate", "i'll say it again"],
+      "message": "Mic-drop line. Tells the reader how to feel instead of earning it.",
+      "hint": "Delete it. Let the fact do the work."
+    },
+    {
+      "id": "kicker",
+      "tier": 1,
+      "type": "words",
+      "words": ["that's the game", "that's the whole thing", "that's the post", "simple as that", "food for thought", "the rest is history", "think about that", "makes all the difference", "chef's kiss", "and that's okay", "the future is here", "the choice is yours"],
+      "message": "Fake-profound kicker. A slogan where the ending should be.",
+      "hint": "End on your last concrete point or a plain next step."
+    },
+    {
+      "id": "buzzword",
+      "tier": 1,
+      "type": "words",
+      "words": ["game-changer", "game changer", "game-changing", "delve", "delving", "leverage", "leveraging", "unlock", "unlocking", "supercharge", "elevate", "elevating", "seamless", "seamlessly", "synergy", "synergies", "cutting-edge", "robust", "transformative", "paradigm shift", "revolutionize", "revolutionizing", "empower", "empowering", "streamline", "streamlines", "streamlined", "leverages", "harness", "tapestry", "ever-evolving", "next-level", "best-in-class", "world-class", "holistic", "unparalleled", "foster", "fostering", "utilize", "navigate the complexities", "in the realm of", "testament to", "pivotal", "game plan for success"],
+      "message": "AI or corporate buzzword.",
+      "hint": "Use the plain word, or say what it does with a number."
+    },
+    {
+      "id": "announce",
+      "tier": 1,
+      "type": "words",
+      "words": ["thrilled to announce", "excited to announce", "thrilled to share", "excited to share", "humbled to", "i'm humbled", "beyond excited", "honored to share", "proud to announce"],
+      "message": "Template announcement opener.",
+      "hint": "Say what happened. \"We closed our first enterprise deal.\""
+    },
+    {
+      "id": "fast-paced",
+      "tier": 1,
+      "type": "words",
+      "words": ["in today's fast-paced", "in today's world", "in today's digital", "in today's competitive", "in the ever-changing", "in an era of", "now more than ever", "in the age of ai", "in today's landscape"],
+      "message": "Generic scene-setter. Could open any post about anything.",
+      "hint": "Cut it. Open with something only you could write."
+    },
+    {
+      "id": "reveal",
+      "tier": 1,
+      "type": "regex",
+      "patterns": [
+        "(?:^|[.!?]\\s+)(?:The|My|Our|Their|And the)\\s+[a-z']+(?:\\s+[a-z']+)?\\?\\s+[A-Z0-9]",
+        "(?i)\\b(?:plot twist|the kicker|the catch|the secret|the truth|the lesson|the takeaway|the best part|the worst part|the result|the real problem|the difference|the answer|the twist)\\s*:"
+      ],
+      "message": "Question or colon reveal (\"The secret? Listening.\"). Fake suspense.",
+      "hint": "Write it as one plain sentence."
+    },
+    {
+      "id": "emoji-bullet",
+      "tier": 1,
+      "type": "regex",
+      "patterns": ["^\\s*[\\U0001F300-\\U0001FAFF\\u2600-\\u27BF]"],
+      "message": "Emoji bullet. Reads as generated LinkedIn format.",
+      "hint": "Use plain sentences, or a plain dash list if it is a real list."
+    },
+    {
+      "id": "fragment-stack",
+      "tier": 1,
+      "type": "fragments",
+      "min_run": 3,
+      "max_words": 4,
+      "message": "Stack of one-line fragments. Robotic drama rhythm.",
+      "hint": "Join them into one or two full sentences."
+    },
+    {
+      "id": "lazy-email",
+      "tier": 1,
+      "type": "words",
+      "words": ["hope this email finds you well", "hope this finds you well", "hope you're doing well", "just checking in", "just following up", "bumping this", "circling back", "touching base", "i wanted to reach out", "per my last email", "i'd love to pick your brain", "do you have 15 minutes"],
+      "message": "Template email line. The buyer has seen it a thousand times.",
+      "hint": "Replace with the reason you are writing today."
+    },
+    {
+      "id": "rhythm-triple",
+      "tier": 2,
+      "type": "regex",
+      "patterns": [
+        "(?i)\\b\\w+(?:er|ly|ive|ful|less|est|ing)\\b,\\s+\\w+(?:er|ly|ive|ful|less|est|ing)\\b,?\\s+(?:and\\s+)?\\w+(?:er|ly|ive|ful|less|est|ing)\\b",
+        "(?i)\\b\\w+ (beats|over|wins over|trumps) \\w+[.,]\\s+\\w+ \\1 \\w+[.,]\\s+\\w+ \\1 \\w+",
+        "(?:^|[.!?]\\s+)[A-Z]\\w+\\.\\s+[A-Z]\\w+\\.\\s+[A-Z]\\w+\\.",
+        "(?:^|[.!?]\\s+)[A-Z][a-z]+, [a-z]+,? (?:and )?[a-z]+\\.",
+        "(?:^|[.!?]\\s+)[A-Z]\\w+ \\w+ \\w+\\.\\s+[A-Z]\\w+ \\w+ \\w+\\.\\s+[A-Z]\\w+ \\w+ \\w+\\."
+      ],
+      "message": "Possible rhythm triple. Fine if it is a real list of three things.",
+      "hint": "If it is there for rhythm, keep the strongest one."
+    },
+    {
+      "id": "hedge",
+      "tier": 2,
+      "type": "words",
+      "words": ["i think", "i feel like", "maybe", "perhaps", "kind of", "kinda", "sort of", "probably", "it seems", "might be", "could potentially", "i believe", "arguably", "in my opinion"],
+      "message": "Hedge. Fine when you are unsure. Weak when you are not.",
+      "hint": "Cut it if you mean the claim."
+    },
+    {
+      "id": "filler-adverb",
+      "tier": 2,
+      "type": "words",
+      "words": ["just", "truly", "really", "actually", "literally", "simply", "honestly", "basically", "incredibly", "extremely", "fundamentally", "deeply", "very"],
+      "message": "Filler adverb.",
+      "hint": "Cut it, or use a stronger verb or a number."
+    },
+    {
+      "id": "corporate-filler",
+      "tier": 2,
+      "type": "words",
+      "words": ["in order to", "due to the fact", "at the end of the day", "when it comes to", "it's worth noting", "it's important to note", "moving forward", "going forward", "align on", "bandwidth", "low-hanging fruit", "move the needle", "value-add", "best practices", "drive results", "drive value", "key takeaways", "deep dive"],
+      "message": "Corporate filler phrase.",
+      "hint": "Use the short plain version, or cut it."
+    },
+    {
+      "id": "passive",
+      "tier": 2,
+      "type": "regex",
+      "patterns": ["(?i)\\b(?:is|are|was|were|been|being)\\s+(?!(?:excited|interested|based|surprised|impressed|tired|worried|scared|bored|located|supposed|used|married|related|involved|concerned|pleased|thrilled|stressed|qualified|booked|need)\\b)(?:\\w+ed|built|rebuilt|done|made|given|taken|shown|known|seen|sent|written|chosen|driven|sold|bought|paid|told|found|brought|kept|left|led|held|lost|won|spent|cut|run|set)\\b"],
+      "message": "Passive voice. Hides who did the thing.",
+      "hint": "Name the actor. \"We shipped it\" beats \"it was shipped\"."
+    },
+    {
+      "id": "vague-claim",
+      "tier": 2,
+      "type": "words",
+      "words": ["many teams", "most companies", "many companies", "studies show", "research shows", "data shows", "experts agree", "experts say", "industry leaders", "everyone knows", "countless", "many people", "most people", "some say", "it's widely known", "a lot of companies"],
+      "message": "Vague claim or attribution.",
+      "hint": "Name the source or the number, or cut the claim."
+    },
+    {
+      "id": "emoji",
+      "tier": 2,
+      "type": "regex",
+      "patterns": ["(?<=\\S) ?[\\U0001F300-\\U0001FAFF\\u2600-\\u27BF]"],
+      "message": "Emoji inside the copy.",
+      "hint": "Keep it only if you would use it in a text to this person."
+    },
+    {
+      "id": "engagement-bait",
+      "tier": 2,
+      "type": "regex",
+      "patterns": ["(?i)(?:^|\\s)(?:agree\\?|thoughts\\?|am i wrong\\?|who else\\b|drop a comment|comment below|repost if|like if you|tag someone|follow for more|♻️)"],
+      "message": "Engagement bait.",
+      "hint": "End with a real question you want answered, or no question."
+    }
+  ]
+}

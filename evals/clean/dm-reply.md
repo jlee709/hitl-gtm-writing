@@ -1,0 +1,1 @@
+Thanks for the note, Chris. Your point about recap emails stuck with me. We tested one-line recaps on half our deals in October, and reply rates went up. I'll send you the numbers once the quarter closes.

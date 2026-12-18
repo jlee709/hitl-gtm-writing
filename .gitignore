@@ -1,0 +1,11 @@
+# Rep data stays local. Only the folder placeholders are tracked.
+rep-input/spoken/*
+rep-input/written/*
+voice/*
+drafts/*
+sessions/*
+!**/.gitkeep
+
+__pycache__/
+*.pyc
+.DS_Store

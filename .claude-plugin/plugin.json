@@ -1,0 +1,7 @@
+{
+  "name": "hitl-gtm-writing",
+  "version": "0.1.0",
+  "description": "Human-in-the-loop writing skills for go-to-market teams. Voice baseline, slop flags, polish and fact check for LinkedIn posts, cold emails and DMs.",
+  "license": "MIT",
+  "keywords": ["sales", "linkedin", "copywriting", "gtm", "ai-slop", "writing"]
+}
