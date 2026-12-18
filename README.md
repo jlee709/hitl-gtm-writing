@@ -1,4 +1,4 @@
-# HITL GTM Writing
+# HITL GTM Writing: sales writing that sounds like you
 
 Writing skills for sales and GTM teams. They flag AI slop in your LinkedIn posts, cold
 emails and DMs, compare each draft with how you talk, and suggest one small fix at a time.
@@ -15,7 +15,7 @@ post faster to produce. This repo makes it faster to write a better one yourself
 
 ## How it works
 
-```
+```text
 1. Baseline     Answer 5 prompts out loud, then the same 5 in writing.   (once, ~30 min)
 2. Profile      The tool compares how you talk with how you write.       (once)
 3. Protocol     Before a new piece, answer 3-5 questions out loud.       (each piece)
@@ -29,13 +29,18 @@ Most people write stiffer than they talk. The baseline catches that. When the de
 as the primary reason for the loss". The polish step pushes drafts back toward the spoken
 version, while keeping the structure that writing adds.
 
-## Quick start (Claude Code, Codex, Cursor, or any coding agent)
+## Quick start
 
-You need Python 3.10 or newer. Macs and most dev machines have it. Check with
-`python3 --version`.
+You need two things:
+
+- A coding agent: Claude Code, Codex, Cursor, or similar.
+- Python 3.10 or newer. Check with `python3 --version`. Tested on Python 3.13 and macOS.
+  On Windows, type `py` where this README says `python3`.
+
+Then:
 
 1. Get the repo:
-   ```
+   ```bash
    git clone https://github.com/jlee709/hitl-gtm-writing.git
    cd hitl-gtm-writing
    ```
@@ -45,16 +50,24 @@ You need Python 3.10 or newer. Macs and most dev machines have it. Check with
 3. After the baseline, say: "I want to write a LinkedIn post about [topic]."
 4. When your draft is ready, say: "Polish drafts/my-post.md."
 
-Try it first on the fictional demo rep:
+To see it work before you record anything, run the check on the fictional demo rep:
 
-```
+```bash
 python3 hitl check examples/drafts/sloppy-post.md --root examples
-python3 hitl gap examples/drafts/sloppy-post.md --root examples
+```
+
+You get one line per flag, tier 1 first, with a short fix under each one:
+
+```text
+T1  em-dash          L3   "—"
+T1  not-x-its-y      L3   "It's not. It's"
+T1  reveal           L5   "The secret? E"
+T2  engagement-bait  L22  "Agree?"
 ```
 
 ### Install as a Claude Code plugin
 
-```
+```text
 /plugin marketplace add jlee709/hitl-gtm-writing
 /plugin install hitl-gtm-writing@hitl-gtm
 ```
@@ -72,7 +85,7 @@ are less consistent in this mode. Use a coding agent for the full loop.
 
 | Skill | What it does |
 |---|---|
-| `gtm-baseline` | Walks you through the 5 prompts, spoken first, then written. Checks length and tools. |
+| `gtm-baseline` | Walks you through the 5 prompts, spoken first, then written. Checks length and flags answers written with an AI tool. |
 | `gtm-voice-profile` | Builds `voice/profile.md`: what to keep from how you talk, what to borrow from how you write, what to drop. |
 | `gtm-protocol` | Asks the questions for a LinkedIn post, cold email, or DM. Turns your spoken answers into an outline. You write the draft. |
 | `gtm-polish` | Top 5 flags, one card at a time, each with a short fix in your words. Saves a v2 with only the fixes you accepted. |
@@ -88,19 +101,51 @@ Nothing is blocked. Every rule is a flag, and the tier says how sure the tool is
 | 2 | Depends on context. Your agent reads the line before it shows the flag. | "faster, smarter, better" (but not a real list like "SDRs, AEs, and CSMs"), hedges, filler words, passive voice, "studies show", "Agree?" |
 | 3 | Voice drift, measured against your own baseline. | words you never use when you talk, sentences far longer than yours, no contractions when you always use them |
 
-Two things are never flagged: casual words you use when you talk ("kinda", "gonna", "got
-smoked"), and humor or jokes at your own expense. If "kinda" shows up twice or more in your
-spoken answers, the tool leaves it alone in your drafts.
+Your own habits are protected. If a casual word like "kinda" shows up twice or more in your
+spoken answers, the CLI stops flagging it in your drafts. The polish step also never raises
+jokes or lines where you poke fun at yourself.
 
 Every rule lives in `config/rules.json`. Edit, add, or delete rules there.
 
-## The CLI
+## What this is not
+
+- It is not a grammar checker. Keep Grammarly for that.
+- It is not an AI detector. It names patterns a person can check, and it never guesses who
+  wrote the text.
+- It works in English only.
+- The rules are pattern matches. They miss some slop and flag some good lines, which is why
+  your agent reviews tier 2 flags before showing them.
+- The voice gap score is a rough guide, not a grade.
+
+## Privacy
+
+Your baseline answers, profile, drafts and decision log are git-ignored. Nothing leaves
+your machine unless your agent sends it to its model provider as part of a normal
+conversation.
+
+## Help and contributing
+
+- Questions or bugs: [open an issue](https://github.com/jlee709/hitl-gtm-writing/issues).
+- Seen a slop pattern we miss? Open an issue with the line and where you saw it. You don't
+  need to write code to help.
+- Code changes: open a pull request. Run `python3 evals/run.py` first. All 4 evals must pass.
+
+## Roadmap
+
+- A strong-opinions protocol (placeholder now in `protocols/strong-opinions.md`)
+- Prompt sets by role: AE, SDR, marketer, leader
+- A local web app on top of the same `hitl/` library
+- A team view of decision logs for GTM leaders
+
+## For developers
+
+### The CLI
 
 Stdlib Python, no installs. Run from the repo root:
 
 | Command | What it does |
 |---|---|
-| `python3 hitl baseline` | Checks that the 10 baseline files exist, are long enough, and name their tool. |
+| `python3 hitl baseline` | Checks that the 10 baseline files exist and are long enough, and flags answers written with an AI tool. |
 | `python3 hitl stats` | Builds `voice/stats.json` from your baseline. |
 | `python3 hitl check FILE` | Lists slop flags, tier 1 first. |
 | `python3 hitl gap FILE` | Scores 0 to 100 how far a draft is from your target voice (0 = sounds like you). |
@@ -108,24 +153,25 @@ Stdlib Python, no installs. Run from the repo root:
 | `python3 hitl log ...` | Records each keep, take, or edit decision. |
 | `python3 hitl report` | Shows how often you take fixes as-is. Warns over 70%, because at that rate you are rubber-stamping, not writing. |
 
-Add `--json` to any command for the full output.
+Add `--json` to any command for the full output, and `--root DIR` when your data folders
+live somewhere else.
 
-## Evals
+### Evals
 
-```
+```bash
 python3 evals/run.py
 ```
 
 | Eval | Pass condition |
 |---|---|
-| Slop recall | 10 sloppy GTM drafts. Every planted pattern gets flagged. |
-| False alarms | 6 clean human drafts. Zero tier 1 flags, at most 2 tier 2 flags per 100 words. |
+| Slop recall | 11 sloppy GTM drafts. Every planted pattern gets flagged. |
+| False alarms | 7 clean human drafts. Zero tier 1 flags, at most 2 tier 2 flags per 100 words. |
 | Voice gap | Sam's hand-polished post scores at least 15 points closer to his voice than the sloppy one. |
 | Edit rate | The report math is right, and the rubber-stamp warning fires only above 70%. |
 
-## Repo layout
+### Repo layout
 
-```
+```text
 AGENTS.md            agent entry point: rules and which skill to run
 config/              rules.json (slop rules), prompts.md (the 5 baseline prompts)
 protocols/           LinkedIn post, cold email, DM/comment, strong opinions (placeholder)
@@ -135,19 +181,6 @@ examples/            Sam, a complete fictional rep: baseline, profile, drafts
 evals/               fixtures and the eval runner
 rep-input/  voice/  drafts/  sessions/    your data, git-ignored
 ```
-
-## Privacy
-
-Your baseline answers, profile, drafts and decision log are git-ignored. Nothing leaves
-your machine unless your agent sends it to its model provider as part of a normal
-conversation.
-
-## Roadmap
-
-- A strong-opinions protocol (placeholder now in `protocols/strong-opinions.md`)
-- Prompt sets by role: AE, SDR, marketer, leader
-- A local web app on top of the same `hitl/` library
-- A team view of decision logs for GTM leaders
 
 ## License
 
