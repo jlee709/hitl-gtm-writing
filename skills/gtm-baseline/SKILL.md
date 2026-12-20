@@ -27,30 +27,38 @@ repo root and read repo files from there. Rep data (`rep-input/`, `voice/`, `dra
 
 ## Steps
 
-1. Run `hitl baseline`. It lists which of the 10 files exist and what is wrong with each.
-2. For each missing spoken answer, in order:
-   1. Show the prompt from `config/prompts.md`.
-   2. Tell the rep to open any dictation tool with auto-punctuation (Wispr Flow, macOS
-      dictation, Otter, a phone voice memo with transcript). Talk for 1 to 2 minutes. Do not
-      stop to fix mistakes.
-   3. Ask them to paste the transcript. Save it exactly as given to `rep-input/spoken/0N.md`
-      with this front matter:
-      ```
-      ---
-      prompt: N
-      mode: spoken
-      tool: <their dictation tool>
-      ---
-      ```
-3. When all 5 spoken answers exist, do the written set with the same prompts. Tell the rep:
-   write it yourself. Spell check and Grammarly corrections are fine. No ChatGPT, Claude, or
-   AI rewrite. The rep can write in their own editor and save the file, or paste it here.
-   Save to `rep-input/written/0N.md` with `mode: written` and `tool:` set to what they used
-   (`none`, `grammarly`).
-4. Run `hitl baseline` again and fix each problem it reports:
+1. Run `hitl baseline`. If it says `complete: true`, skip to step 4.
+2. Run `hitl ui` as a background command. It opens a page in the rep's browser and keeps
+   running until the rep clicks Finish. Tell the rep:
+   "A page just opened in your browser. For each of the 5 prompts, say your answer out loud
+   into the first box with your dictation tool, then write it yourself in the second box.
+   Click Finish when all 10 are saved." If no browser opens, give the rep the address the
+   command prints.
+3. When the command exits, it prints the baseline status. Fix each problem it reports:
    - Too short: ask the rep to add more in their own words.
    - Missing punctuation: ask them to turn on auto-punctuation and dictate again.
    - Generative tool: ask them to rewrite that answer themselves.
-5. When it reports `complete: true`, tell the rep the baseline is done and run gtm-voice-profile.
+   To fix an answer, run `hitl ui` again. Saved answers load back in, and each one has a
+   Redo button.
+4. When it reports `complete: true`, tell the rep the baseline is done and run gtm-voice-profile.
+
+## If the page cannot run
+
+Some agents cannot open a browser or keep a command running. Then collect the answers in chat:
+
+1. For each prompt in `config/prompts.md`, in order, show the prompt.
+2. Ask the rep to dictate the answer in any tool with auto-punctuation and paste the
+   transcript. Save it exactly as given to `rep-input/spoken/0N.md`:
+   ```
+   ---
+   prompt: N
+   mode: spoken
+   tool: <their dictation tool>
+   ---
+   ```
+3. Then ask for the written answer to the same prompt (no AI rewrite) and save it to
+   `rep-input/written/0N.md` with `mode: written` and `tool:` set to `none`, `grammarly`,
+   or `other`.
+4. Run `hitl baseline` and fix problems as in step 3 above.
 
 The rep's files are git-ignored. They stay on the rep's machine.

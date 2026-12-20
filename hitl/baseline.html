@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Voice Baseline</title>
+<style>
+/* Layout: one column, one prompt per screen, spoken step above written step. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --fg: #151922; --muted: #5b6475; --line: #dce1e9;
+  --accent: #2c48d4; --accent-fg: #ffffff; --ok: #1d7f49; --warn: #a65307; --soft: #eef1fb;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1117; --surface: #161a22; --fg: #e7eaf0; --muted: #98a1b3; --line: #2a303b;
+  --accent: #7f95ff; --accent-fg: #0e1117; --ok: #4cc38a; --warn: #f0a35b; --soft: #1c2233; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1117; --surface: #161a22; --fg: #e7eaf0; --muted: #98a1b3; --line: #2a303b;
+  --accent: #7f95ff; --accent-fg: #0e1117; --ok: #4cc38a; --warn: #f0a35b; --soft: #1c2233; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--sans);
+  padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 24px }
+h1, h2 { margin: 0; text-wrap: balance; line-height: 1.25 }
+h1 { font-size: 1.75rem; font-weight: 700 }
+h2 { font-size: 1.05rem; font-weight: 650 }
+p { margin: 0 }
+.muted { color: var(--muted) }
+.eyebrow { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+
+header { display: grid; gap: 14px }
+.brand { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap }
+.brand strong { font-size: 1rem }
+.track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px }
+.seg { border: 0; background: none; padding: 0; cursor: pointer; display: grid; gap: 6px; text-align: left; color: var(--muted); font: 500 .8rem var(--sans) }
+.seg .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: 6px }
+.seg .bars i { background: var(--line); border-radius: 3px }
+.seg .bars i.on { background: var(--accent) }
+.seg[aria-current="step"] { color: var(--fg); font-weight: 650 }
+.seg:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.prompt { display: grid; gap: 8px }
+.prompt p.q { font-size: 1.15rem }
+
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 14px }
+.step.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }
+.step.locked { opacity: .55 }
+.step-head { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.step-head .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--soft); color: var(--accent); font-weight: 700; font-size: .85rem; margin-right: 10px }
+.step-head h2 { display: flex; align-items: center }
+.chip { font-size: .75rem; font-weight: 650; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap }
+.chip.ok { color: var(--ok) }
+ol.how { margin: 0; padding-left: 1.2em; color: var(--muted); display: grid; gap: 2px }
+
+textarea { width: 100%; min-height: 180px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 var(--sans); padding: 14px }
+textarea[readonly] { min-height: 0; height: auto; color: var(--muted) }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+.row .grow { flex: 1 1 200px; min-width: 0 }
+label.small { font-size: .8rem; color: var(--muted); display: grid; gap: 4px }
+select { font: 15px var(--sans); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg) }
+.meter { display: grid; gap: 4px; font: .8rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums }
+.meter .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden }
+.meter .bar i { display: block; height: 100%; background: var(--accent); transition: width .2s }
+.meter.full .bar i { background: var(--ok) }
+button.primary { border: 0; border-radius: 8px; padding: 11px 18px; font: 650 15px var(--sans); background: var(--accent); color: var(--accent-fg); cursor: pointer }
+button.primary:disabled { opacity: .4; cursor: not-allowed }
+button.link { border: 0; background: none; color: var(--accent); font: 600 .85rem var(--sans); cursor: pointer; padding: 4px }
+.note { font-size: .85rem; color: var(--warn) }
+.saved-at { font: .78rem var(--mono); color: var(--muted) }
+
+.done { text-align: left; display: grid; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 28px }
+.say { font: 600 1rem var(--mono); background: var(--soft); border-radius: 8px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: .9rem }
+@media (max-width: 560px) { .seg .label { display: none } .seg .num-only { display: inline } h1 { font-size: 1.45rem } }
+.seg .num-only { display: none }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="muted">Loading your prompts...</p></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const SPOKEN_TOOLS = ["Wispr Flow", "macOS dictation", "Windows voice typing", "Otter", "Phone voice memo", "Other"];
+const WRITTEN_TOOLS = [["none", "Nothing, I typed it"], ["grammarly", "Spell check or Grammarly fixes"], ["other", "Other non-AI tool"]];
+const FILLER = /\b(?:um+|uh+|erm|er|ah|hmm+|mm+)\b[,.]?/gi;
+let S = null, cur = 1, redo = {};
+const app = document.getElementById("app");
+
+const countWords = (t, mode) => ((mode === "spoken" ? t.replace(FILLER, "") : t).match(/[A-Za-z]+(?:'[A-Za-z]+)?|\d[\d,.]*%?/g) || []).length;
+const draftKey = (mode, n) => `baseline-draft-${mode}-${n}`;
+const getDraft = k => { try { return localStorage.getItem(k) || "" } catch { return "" } };
+const setDraft = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k) } catch {} };
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const saved = (mode, n) => S.answers[mode][n];
+const complete = n => saved("spoken", n) && saved("written", n);
+const firstOpen = () => (S.prompts.find(p => !complete(p.n)) || { n: 6 }).n;
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => (t.hidden = true), 2200);
+}
+
+async function load() {
+  try { S = await (await fetch("/api/state")).json(); }
+  catch { app.innerHTML = `<p class="note">The page lost its connection. Go back to your terminal and run <code>python3 hitl ui</code> again.</p>`; return; }
+  cur = firstOpen(); render();
+}
+
+function header() {
+  const segs = S.prompts.map(p => `
+    <button class="seg" data-go="${p.n}" ${p.n === cur ? 'aria-current="step"' : ""} aria-label="Prompt ${p.n}: ${esc(p.title)}">
+      <span class="bars"><i class="${saved("spoken", p.n) ? "on" : ""}"></i><i class="${saved("written", p.n) ? "on" : ""}"></i></span>
+      <span class="label">${p.n}. ${esc(p.title)}</span><span class="num-only">${p.n}</span>
+    </button>`).join("");
+  const doneCount = S.prompts.filter(p => complete(p.n)).length;
+  return `<header>
+    <div class="brand"><strong>Voice baseline</strong><span class="muted">${doneCount} of 5 prompts done</span></div>
+    <nav class="track" aria-label="Prompts">${segs}</nav>
+  </header>`;
+}
+
+function step(mode, p) {
+  const isSpoken = mode === "spoken", a = saved(mode, p.n), min = S.min[mode];
+  const locked = !isSpoken && !saved("spoken", p.n);
+  const editing = !a || redo[`${mode}${p.n}`];
+  const title = isSpoken ? "Say it out loud" : "Write it yourself";
+  const how = isSpoken
+    ? ["Click inside the box.", "Start your dictation tool and talk for 1 to 2 minutes.", "Don't stop to fix mistakes. Leave the \"um\"s in."]
+    : ["Answer the same prompt, in writing.", "Spell check and Grammarly fixes are fine.", "No ChatGPT, Claude, or AI rewrite. This is how you write on a normal day."];
+  const chip = a ? `<span class="chip ok">Saved</span>` : locked ? `<span class="chip">Locked</span>` : `<span class="chip">To do</span>`;
+  const cls = locked ? "locked" : editing ? "active" : "";
+  let body;
+  if (locked) {
+    body = `<p class="muted">Save your spoken answer first. Talking before writing keeps the two answers separate.</p>`;
+  } else if (!editing) {
+    body = `<textarea readonly rows="4" aria-label="Your saved ${mode} answer">${esc(a.text)}</textarea>
+      <div class="row"><span class="saved-at grow">${a.words} words, saved to ${esc(a.file.split("rep-input/").pop())}</span>
+      <button class="link" data-redo="${mode}">Redo this answer</button></div>
+      ${a.problems.length ? `<p class="note">${esc(a.problems.join(". "))}.</p>` : ""}`;
+  } else {
+    const tools = isSpoken ? SPOKEN_TOOLS.map(t => [t, t]) : WRITTEN_TOOLS;
+    const text = getDraft(draftKey(mode, p.n)) || (a ? a.text : "");
+    const chosen = a ? a.tool : "";
+    body = `<ol class="how">${how.map(h => `<li>${h}</li>`).join("")}</ol>
+      <textarea id="text-${mode}" data-mode="${mode}" placeholder="${isSpoken ? "Your transcript lands here..." : "Type your answer here..."}">${esc(text)}</textarea>
+      <div class="row">
+        <label class="small">${isSpoken ? "Dictation tool" : "Tools used"}
+          <select id="tool-${mode}">${tools.map(([v, l]) => `<option value="${esc(v)}" ${v === chosen ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+        </label>
+        <div class="meter grow" id="meter-${mode}"></div>
+        <button class="primary" id="save-${mode}" data-save="${mode}">Save ${mode} answer</button>
+      </div>`;
+  }
+  return `<section class="step ${cls}" aria-label="${title}">
+    <div class="step-head"><h2><span class="num">${isSpoken ? 1 : 2}</span>${title}</h2>${chip}</div>
+    ${body}
+  </section>`;
+}
+
+function doneScreen() {
+  return `<section class="done">
+    <p class="eyebrow">All 10 answers saved</p>
+    <h1>Your baseline is done</h1>
+    <p class="muted">Click Finish, close this tab, and go back to your agent. Then say:</p>
+    <div class="say"><span id="say">Build my voice profile.</span><button class="link" data-copy>Copy</button></div>
+    <div class="row"><button class="primary" data-finish>Finish</button><button class="link" data-go="1">Review my answers</button></div>
+  </section>`;
+}
+
+function render() {
+  if (cur > 5) { app.innerHTML = header() + doneScreen(); return; }
+  const p = S.prompts[cur - 1];
+  app.innerHTML = header() + `
+    <section class="prompt">
+      <p class="eyebrow">Prompt ${p.n} of 5</p>
+      <h1>${esc(p.title)}</h1>
+      <p class="q">${esc(p.text)}</p>
+    </section>` + step("spoken", p) + step("written", p);
+  ["spoken", "written"].forEach(meter);
+  const first = app.querySelector("textarea:not([readonly])");
+  if (first && !first.value) first.focus();
+}
+
+function meter(mode) {
+  const box = document.getElementById(`text-${mode}`), m = document.getElementById(`meter-${mode}`);
+  if (!box || !m) return;
+  const n = countWords(box.value, mode), min = S.min[mode], left = min - n;
+  m.className = `meter grow${left <= 0 ? " full" : ""}`;
+  m.innerHTML = `<span>${n} / ${min} words${left > 0 ? `, ${left} to go` : ", ready to save"}</span><span class="bar"><i style="width:${Math.min(100, 100 * n / min)}%"></i></span>`;
+  document.getElementById(`save-${mode}`).disabled = left > 0;
+}
+
+async function save(mode) {
+  const text = document.getElementById(`text-${mode}`).value, tool = document.getElementById(`tool-${mode}`).value;
+  const btn = document.getElementById(`save-${mode}`); btn.disabled = true; btn.textContent = "Saving...";
+  try {
+    const r = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, prompt: cur, text, tool }) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    S.answers[mode][cur] = await r.json();
+  } catch (e) {
+    toast("Could not save. Check that the terminal is still running."); btn.disabled = false; btn.textContent = `Save ${mode} answer`; return;
+  }
+  setDraft(draftKey(mode, cur), ""); delete redo[`${mode}${cur}`];
+  if (mode === "written" && complete(cur)) { toast(`Prompt ${cur} saved`); cur = firstOpen(); scrollTo(0, 0); }
+  else toast("Spoken answer saved. Now write it.");
+  render();
+}
+
+app.addEventListener("input", e => {
+  const mode = e.target.dataset.mode;
+  if (mode) { setDraft(draftKey(mode, cur), e.target.value); meter(mode); }
+});
+app.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.go) { cur = +t.dataset.go; render(); }
+  if (t.dataset.save) save(t.dataset.save);
+  if (t.dataset.redo) { redo[`${t.dataset.redo}${cur}`] = true; render(); }
+  if (t.dataset.copy !== undefined) {
+    const text = document.getElementById("say").textContent;
+    try { await navigator.clipboard.writeText(text); toast("Copied"); }
+    catch { getSelection().selectAllChildren(document.getElementById("say")); }
+  }
+  if (t.dataset.finish !== undefined) {
+    try { await fetch("/api/done", { method: "POST", body: "{}" }); } catch {}
+    app.innerHTML = `<section class="done"><h1>All set</h1><p class="muted">You can close this tab. Go back to your agent and say: <strong>Build my voice profile.</strong></p></section>`;
+  }
+});
+load();
+</script>
+</body>
+</html>

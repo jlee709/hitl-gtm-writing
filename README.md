@@ -46,7 +46,8 @@ Then:
    ```
    Or tell your agent: "Clone https://github.com/jlee709/hitl-gtm-writing and set me up."
 2. Open the folder in your agent and say: "Set up my voice baseline."
-   The agent reads `AGENTS.md` and runs the right skill.
+   A page opens in your browser. Answer each prompt out loud, then in writing, and click
+   Finish. You can also open the page yourself with `python3 hitl ui`.
 3. After the baseline, say: "I want to write a LinkedIn post about [topic]."
 4. When your draft is ready, say: "Polish drafts/my-post.md."
 
@@ -85,7 +86,7 @@ are less consistent in this mode. Use a coding agent for the full loop.
 
 | Skill | What it does |
 |---|---|
-| `gtm-baseline` | Walks you through the 5 prompts, spoken first, then written. Checks length and flags answers written with an AI tool. |
+| `gtm-baseline` | Opens the baseline page: each prompt spoken first, then written. Checks length and flags answers written with an AI tool. |
 | `gtm-voice-profile` | Builds `voice/profile.md`: what to keep from how you talk, what to borrow from how you write, what to drop. |
 | `gtm-protocol` | Asks the questions for a LinkedIn post, cold email, or DM. Turns your spoken answers into an outline. You write the draft. |
 | `gtm-polish` | Top 5 flags, one card at a time, each with a short fix in your words. Saves a v2 with only the fixes you accepted. |
@@ -128,7 +129,7 @@ conversation.
 - Questions or bugs: [open an issue](https://github.com/jlee709/hitl-gtm-writing/issues).
 - Seen a slop pattern we miss? Open an issue with the line and where you saw it. You don't
   need to write code to help.
-- Code changes: open a pull request. Run `python3 evals/run.py` first. All 4 evals must pass.
+- Code changes: open a pull request. Run `python3 evals/run.py` first. All evals must pass.
 
 ## Roadmap
 
@@ -146,6 +147,7 @@ Stdlib Python, no installs. Run from the repo root:
 | Command | What it does |
 |---|---|
 | `python3 hitl baseline` | Checks that the 10 baseline files exist and are long enough, and flags answers written with an AI tool. |
+| `python3 hitl ui` | Opens the baseline page in your browser. Saves each answer to `rep-input/`. Stops when you click Finish. |
 | `python3 hitl stats` | Builds `voice/stats.json` from your baseline. |
 | `python3 hitl check FILE` | Lists slop flags, tier 1 first. |
 | `python3 hitl gap FILE` | Scores 0 to 100 how far a draft is from your target voice (0 = sounds like you). |
@@ -168,6 +170,7 @@ python3 evals/run.py
 | False alarms | 7 clean human drafts. Zero tier 1 flags, at most 2 tier 2 flags per 100 words. |
 | Voice gap | Sam's hand-polished post scores at least 15 points closer to his voice than the sloppy one. |
 | Edit rate | The report math is right, and the rubber-stamp warning fires only above 70%. |
+| Baseline page | The page reads all 5 prompts, saves an answer with the right front matter, and rejects bad input. |
 
 ### Repo layout
 

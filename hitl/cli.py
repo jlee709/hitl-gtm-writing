@@ -43,6 +43,13 @@ def cmd_baseline(a) -> dict:
     return {"complete": not any(r["problems"] == ["missing"] for rows in sets.values() for r in rows), **sets}
 
 
+def cmd_ui(a) -> dict:
+    from hitl.ui import serve  # local import: ui imports this module
+
+    serve(a.root, a.port, not a.no_open)
+    return cmd_baseline(a)
+
+
 def cmd_stats(a) -> dict:
     texts = {m: "\n\n".join(r.get("text", "") for r in baseline_files(a.root, m)) for m in MIN_WORDS}
     result = baseline_stats(texts["spoken"], texts["written"])
@@ -126,6 +133,9 @@ def main(argv: list[str] | None = None) -> None:
     add = lambda name, help=None: sub.add_parser(name, help=help, parents=[common])
     add("baseline", "check the 5 spoken + 5 written answers")
     add("stats", "build voice/stats.json from the baseline")
+    ui = add("ui", "open the baseline page in your browser")
+    ui.add_argument("--port", type=int, default=8765)
+    ui.add_argument("--no-open", action="store_true", help="print the address instead of opening a browser")
     for name in ("check", "gap", "claims"):
         s = add(name)
         s.add_argument("file")

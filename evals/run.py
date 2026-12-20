@@ -1,4 +1,4 @@
-"""Run the 4 tool evals. Exit 1 if any fail. Usage: python3 evals/run.py"""
+"""Run the tool evals. Exit 1 if any fail. Usage: python3 evals/run.py"""
 
 import json
 import sys
@@ -13,6 +13,7 @@ from hitl.cli import cmd_report  # noqa: E402
 from hitl.rules import check  # noqa: E402
 from hitl.stats import gap  # noqa: E402
 from hitl.text import read_doc, words  # noqa: E402
+from hitl.ui import prompts, save, state  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 T2_BUDGET = 2.0  # max tier 2 flags per 100 words on clean copy
@@ -67,9 +68,29 @@ def edit_rate() -> list[str]:
     return fails
 
 
+def baseline_page() -> list[str]:
+    """The page reads 5 prompts, saves an answer with front matter, and rejects bad input."""
+    fails = [] if len(prompts()) == 5 else [f"found {len(prompts())} prompts"]
+    with tempfile.TemporaryDirectory() as tmp:
+        root, text = Path(tmp), "um so we lost it on price. " * 40
+        saved = save(root, {"mode": "spoken", "prompt": 2, "text": text, "tool": "Wispr Flow"})
+        meta, body = read_doc(root / "rep-input" / "spoken" / "02.md")
+        if meta != {"prompt": "2", "mode": "spoken", "tool": "Wispr Flow"} or body != text.strip() or saved["problems"]:
+            fails.append(f"bad save: {meta}, problems {saved['problems']}")
+        if 2 not in state(root)["answers"]["spoken"]:
+            fails.append("state did not read the saved answer back")
+        for bad in ({"mode": "spoken", "prompt": 9, "text": "x"}, {"mode": "other", "prompt": 1, "text": "x"}, {"mode": "written", "prompt": 1, "text": " "}):
+            try:
+                save(root, bad)
+                fails.append(f"accepted bad input {bad}")
+            except ValueError:
+                pass
+    return fails
+
+
 def main() -> None:
     failed = False
-    for ev in (slop_recall, false_alarms, voice_gap, edit_rate):
+    for ev in (slop_recall, false_alarms, voice_gap, edit_rate, baseline_page):
         fails = ev()
         print(f"{'PASS' if not fails else 'FAIL'}  {ev.__name__}")
         for f in fails:

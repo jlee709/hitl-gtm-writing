@@ -32,6 +32,7 @@ Python 3.10+, no dependencies. Run from the repo root:
 
 ```
 python3 hitl baseline              # are the 10 baseline files there and long enough
+python3 hitl ui                    # baseline page in the browser; run in background, exits on Finish
 python3 hitl stats                 # build voice/stats.json
 python3 hitl check FILE            # slop flags, tier 1 first
 python3 hitl gap FILE              # 0-100 distance from the rep's target voice
@@ -50,5 +51,5 @@ Add `--json` for the full result and `--root DIR` when the data folders live els
 
 ## Changing the code
 
-Run `python3 evals/run.py` after any change to `hitl/` or `config/rules.json`. All 4 evals
-must pass. Keep code short and stdlib only.
+Run `python3 evals/run.py` after any change to `hitl/` or `config/rules.json`. All evals must
+pass. Keep code short and stdlib only.

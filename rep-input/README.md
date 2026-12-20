@@ -3,6 +3,11 @@
 Your voice baseline lives here. Everything in `spoken/` and `written/` is git-ignored, so
 it stays on your machine.
 
+## The easy way
+
+Run `python3 hitl ui`. A page opens in your browser and saves every answer here for you.
+The rest of this file explains the format, if you would rather make the files by hand.
+
 ## What goes here
 
 Answer the 5 prompts in `config/prompts.md` twice:
