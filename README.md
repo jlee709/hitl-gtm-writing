@@ -37,14 +37,42 @@ You need two things:
 - Python 3.10 or newer. Check with `python3 --version`. Tested on Python 3.13 and macOS.
   On Windows, type `py` where this README says `python3`.
 
-Then:
+### Install with one prompt
+
+Copy this prompt and paste it into your agent. It works in Claude Code, Codex, Cursor and
+other coding agents.
+
+```text
+Set up HITL GTM Writing for me (https://github.com/jlee709/hitl-gtm-writing).
+
+1. Clone the repo into ~/hitl-gtm-writing, unless I name another folder. If git is not
+   installed, download and unzip
+   https://github.com/jlee709/hitl-gtm-writing/archive/refs/heads/main.zip instead.
+2. Check Python with `python3 --version` (on Windows, `py --version`). It must be 3.10 or
+   newer. If it is missing or too old, tell me how to install it for my computer and stop.
+3. In the repo folder, run `python3 evals/run.py`. Every line should say PASS. If one
+   fails, show me the output and stop.
+4. Read AGENTS.md and follow its rules for the rest of this session. Skills live in
+   skills/<name>/SKILL.md.
+5. Run the gtm-baseline skill. Start `python3 hitl ui` as a background command so the
+   baseline page opens in my browser, then tell me what to do on the page.
+
+Do not write or edit any of my answers. I am the writer.
+```
+
+To come back later, open your agent and paste:
+
+```text
+Open my ~/hitl-gtm-writing folder, read AGENTS.md, and help me with my next piece.
+```
+
+### Or set it up by hand
 
 1. Get the repo:
    ```bash
    git clone https://github.com/jlee709/hitl-gtm-writing.git
    cd hitl-gtm-writing
    ```
-   Or tell your agent: "Clone https://github.com/jlee709/hitl-gtm-writing and set me up."
 2. Open the folder in your agent and say: "Set up my voice baseline."
    A page opens in your browser. Answer each prompt out loud, then in writing, and click
    Finish. You can also open the page yourself with `python3 hitl ui`.
